@@ -6,10 +6,10 @@
 academic-agent/
 ├── .env.example                  # 配置示例（复制为 .env；密钥不入库、不进日志）
 ├── README.md                      # 项目门面：功能、目录、启动、接口、演示账号
-├── requirements.txt                # Python 依赖（人脸依赖为可选项，注释保留）
+├── requirements.txt                # Python 依赖（含人脸 ultralytics；torch 复用系统 Python）
 ├── run_web.bat / run_web.ps1     # 本地启动脚本（uvicorn src.application:app）
 ├── config/ 与运行目录
-│   ├── database/                  # 人脸身份模型权重 best*.pt（自备，随仓库不带）
+│   ├── database/                  # 人脸身份模型权重 best*.pt（已就位 best1.pt；权重不随源码分发）
 │   └── workspace/faces/          # 人脸样张（程序写入）
 ├── data/
 │   ├── policies/                  # 本校政策资料（PDF / Markdown，按类别分目录）

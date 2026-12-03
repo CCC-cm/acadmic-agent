@@ -25,7 +25,7 @@ agents/        问答编排、Agentic 对照链路
 
 - 配置统一由 `src/config.py` 读取，解析顺序 `.env → 系统环境变量 → 内置默认值`；分组：`app_config / ollama_config / rag_config / edu_query_config / face_config / openai_compat_config`。
 - 启动：`uvicorn src.application:app --host 127.0.0.1 --port 8000`（`run_web.bat / run_web.ps1`）。
-- 对话模型 `qwen2.5:3b`、嵌入模型 `quentinz/bge-base-zh-v1.5`（768 维），均走本机 Ollama `http://127.0.0.1:11434`；可选 OpenAI 兼容服务默认关闭。
+- 对话模型默认走本机 Ollama `qwen2.5:3b`，嵌入模型 `quentinz/bge-base-zh-v1.5`（768 维）走本机 Ollama `http://127.0.0.1:11434`；问答链路同时接入 OpenAI 兼容对话引擎，可在 `.env` 切换外部兼容服务。
 
 ## 3. 问答链路（固定 RAG 保底）
 
@@ -33,7 +33,7 @@ agents/        问答编排、Agentic 对照链路
 2. 追问消解：`memory.recent_turns()` 回溯最近带主题的历史轮次，把主题词并入检索 query，剔除办事泛词；
 3. 同义词扩展 → 本校政策库向量检索（`retrieval_service`，余弦相似度阈值 0.63，强相关 0.65）；
 4. 类别相关性 + 版本 / 年级冲突判定；命中不足或冲突 → 拒答兜底（`not_covered / escalate_human`），清空臆造引用；
-5. 命中分块拼入提示词 → 本地对话模型生成 → Pydantic / SchemaCritic 校验与容错归一化；
+5. 命中分块拼入提示词 → 对话模型（本地 Ollama 或 `.env` 指定的兼容服务）生成 → Pydantic / SchemaCritic 校验与容错归一化；
 6. 结构化答复 `ServiceGuide`：结论、材料、步骤、责任部门、时限、引文、覆盖状态、处理状态；
 7. 本校未覆盖时，再走参考通道（独立索引 `reference_chunks.jsonl`）生成 `Advisory` 参考建议，不进本校引文；
 8. 全程写会话日志（`session_id`、检索命中、记忆召回、响应、异常、耗时、链路类型）。
@@ -70,5 +70,5 @@ agents/        问答编排、Agentic 对照链路
 
 - 3B 模型长文归纳与工具调用稳定性弱于大模型；
 - 内存库重启后需重新载入分块；
-- 人脸链路依赖自备单类别权重与 `ultralytics / torch`，未就绪时优雅降级；
+- 人脸链路已接入 YOLOv8 单类别权重与 `ultralytics / torch`；权重或依赖缺失时降级密码登录；
 - 教务数据源为本地模拟库，未接真实内网系统。

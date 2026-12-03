@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""可选 OpenAI 兼容模型引擎（预留）。.env 启用 OPENAI_COMPAT_ENABLED=1 时接入；urllib 请求，统一返回 (ok, data, msg)，密钥不写死、不落库。"""
+"""OpenAI 兼容对话引擎：.env 启用 OPENAI_COMPAT_ENABLED=1 时接入问答链路；urllib 请求，统一返回 (ok, data, msg)，密钥不写死、不落库。"""
 
 import json
 import urllib.error
@@ -40,7 +40,7 @@ def _request(url: str, api_key: str, payload=None, timeout: int = PROBE_TIMEOUT)
 
 
 class CompatEngine:
-    """OpenAI 范式兼容服务客户端（预留，供后续切换外部模型使用）。"""
+    """OpenAI 范式兼容服务客户端，供本地 Ollama 与外部兼容服务之间切换。"""
 
     @staticmethod
     def chat(base_url: str, api_key: str, model_name: str, messages,

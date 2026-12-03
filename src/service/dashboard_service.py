@@ -114,18 +114,18 @@ def system_status() -> Dict[str, Any]:
         {
             "name": "voice-stt",
             "kind": "语音识别(STT)",
-            "endpoint": "浏览器 Web Speech API（可外接 Ollama/Whisper）",
+            "endpoint": "浏览器 Web Speech API（SpeechRecognition）",
             "model": "zh-CN 语音转文字",
             "status": "已接入",
-            "note": "前台麦克风录音转文字输入；后端预留 Whisper/外部 STT 模型配置位",
+            "note": "麦克风录音转文字输入；语音能力由浏览器提供，后端未部署语音模型，无需语音密钥",
         },
         {
             "name": "voice-tts",
             "kind": "语音合成(TTS)",
-            "endpoint": "浏览器 SpeechSynthesis（可外接 TTS 模型）",
+            "endpoint": "浏览器 SpeechSynthesis",
             "model": "zh-CN 回答朗读",
             "status": "已接入",
-            "note": "朗读助手答复；后端预留外部 TTS 模型配置位",
+            "note": "朗读助手答复；语音能力由浏览器提供，后端未部署 TTS 模型",
         },
     ]
 
@@ -134,7 +134,7 @@ def system_status() -> Dict[str, Any]:
     if _compat["enabled"] and _compat["base_url"]:
         models.append({
             "name": "openai-compat",
-            "kind": "外部兼容模型(预留)",
+            "kind": "外部兼容对话模型",
             "endpoint": _compat["base_url"],
             "model": _compat["model"] or "未指定",
             "status": "已启用",
@@ -143,7 +143,7 @@ def system_status() -> Dict[str, Any]:
     else:
         models.append({
             "name": "openai-compat",
-            "kind": "外部兼容模型(预留)",
+            "kind": "外部兼容对话模型",
             "endpoint": "未配置",
             "model": "—",
             "status": "未启用",

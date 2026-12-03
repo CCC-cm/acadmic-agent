@@ -5,7 +5,7 @@
 ## v0.1.0 — 配置外置、人脸链路移植、文档体系对齐
 
 - **变更类型**：重构 / 新功能 / 文档
-- **背景**：对齐参考工程的配置外置、分层文档与提示词规范；补齐人脸登录链路与可选外部模型配置位。
+- **背景**：对齐参考工程的配置外置、分层文档与提示词规范；补齐人脸登录链路与 OpenAI 兼容对话引擎。
 - **涉及文件**：
   - 配置：`src/config.py`、`.env.example`、`requirements.txt`
   - 服务：`src/service/face.py`、`src/service/llm_compat.py`、`src/service/auth_service.py`、`src/service/dashboard_service.py`
@@ -17,7 +17,7 @@
 - **关键规则**：
   - 配置三级兜底（.env → 环境变量 → 默认值），业务代码不直接读环境变量；
   - 人脸绑定一账号一模型，样张路径限样本目录内；无权重 / 缺依赖时优雅降级；
-  - 可选 OpenAI 兼容服务默认关闭，密钥只存 `.env`，不入库、不进日志；
+  - OpenAI 兼容对话引擎已接入，默认走本地 Ollama；外部服务密钥只存 `.env`，不入库、不进日志；
   - 参考建议与本校结论分离，不进本校引文。
 - **影响范围**：后端配置读取、鉴权与人脸接口、后台账号管理页、登录页人脸抓帧；既有问答 / 检索 / 评估链路行为不变。
 - **验证记录**：`python -m compileall src` 通过；`tests/test_auth.py`、`test_edu_query.py`、`test_face.py`、`test_prompt_service.py`、`test_qa_schema.py`、`e2e_edu_check.py` 全部通过；`src.application` 装配导入成功。

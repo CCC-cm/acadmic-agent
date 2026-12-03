@@ -15,7 +15,7 @@
 
 ## 3. 工作模式
 
-- 本地离线优先：对话与嵌入默认走本机 Ollama；外部 OpenAI 兼容服务为预留可选项，默认关闭；
+- 本地离线优先：对话与嵌入默认走本机 Ollama；OpenAI 兼容对话引擎已接入，可经 `.env` 切换外部服务，默认仍走本地；
 - 文档驱动：任务提示词写在 `docs/codingPrompt.md`，需求状态对照 `docs/requirement.md`，架构变化同步 `docs/architecture.md`；
 - 只读写本工程目录；知识库资料放入 `data/policies/<类别>/`，参考资料放入 `data/references/`，重建分块后再问答；
 - 评估 / 测试调用不落会话目录（`persist_session=False`），真实对话留痕才写 `outputs/sessions/`。

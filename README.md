@@ -13,7 +13,7 @@
 - 每条答复附政策引用（文件名 + 章节 + 原文摘录），前端点击引用可弹窗查看完整原文片段；
 - 覆盖转专业、学籍/请假/休学复学、绩点计算、毕业与学位授予、奖助政策等高频问题；
 - 检索无现行依据、版本/年级口径冲突或主题不在知识库范围内时，明确拒答并提示转人工；
-- 前台问答支持**语音识别（麦克风转文字输入）**与**语音合成（朗读回答）**；
+- 前台问答已接入**语音识别（浏览器 Web Speech API，麦克风转文字输入，zh-CN）**与**语音合成（浏览器 SpeechSynthesis，朗读答复，zh-CN）**；无需后端语音模型与密钥，Chrome/Edge 允许麦克风即可；
 - **只读教务查询（B8）**：登录后按学号查学籍 / 成绩，学生仅可查本人、管理员可查任意；学号、姓名、身份证号一律脱敏，数据源超时 / 异常结构化返回，越权直接拒答，全程审计留痕；
 - **答案可信校验**：引文必须能在命中政策分块中逐字回溯，否则剔除；模型/检索服务不可用与"政策未覆盖"明确区分，前者提示稍后再试并支持重试；
 - **对话体验**：本地留存聊天记录（刷新不丢）、清空对话、复制回答、失败重试；回答下方给相关追问，点击继续提问；办事指引可打印导出；
@@ -132,15 +132,16 @@ Copy-Item .env.example .env
 | 提示词任务 | `/prompts` | 仅管理员 | 分任务提示词文档的查看、编辑、复制、增删 |
 | 后台看板 | `/dashboard` | 仅管理员 | 评估矩阵、模型引擎与工具链、知识库管理、会话明细、账号管理 |
 
-### 人脸识别（链路已就位）
+### 人脸识别（已接入并实跑可用）
 
-- 登录页「人脸登录」开启摄像头抓帧提交；后台账号弹窗选择身份模型权重、拍照绑定 / 解绑 / 查看样张；
-- 权重为按人训练的 YOLOv8 单类别 `best*.pt`，放入 `database/`；当前已就位 `best1.pt`（类别 `face_cm`）；绑定关系落 `data/face_bindings.json`，样张落 `workspace/faces/`；
-- 依赖：`ultralytics` 已装入 venv；`torch 2.15.0+cpu` 复用系统 Python（`D:\sw\python3.11`）；未放入权重或依赖缺失时，人脸登录优雅降级并提示未就绪，不影响密码登录。
+- 登录页「人脸登录」摄像头抓帧提交，YOLOv8 单类别身份模型识别；后台账号弹窗选择权重、拍照绑定 / 解绑 / 查看样张；
+- 已就位权重 `database/best1.pt`（类别 `face_cm`），模型加载与识别链路实跑通过；绑定关系落 `data/face_bindings.json`，样张落 `workspace/faces/`；
+- 依赖：`ultralytics 8.4.225` 已装入 venv，`torch 2.15.0+cpu` 复用系统 Python（`D:\sw\python3.11`）；权重或依赖缺失时降级为密码登录并提示未就绪，不阻断登录。
 
-### 可选外部模型（预留，默认关闭）
+### 外部兼容对话模型（已接入，可在本地 / 外部间切换）
 
-- 默认对话 / 嵌入走本地 Ollama；如需外接 OpenAI 兼容服务，在 `.env` 设置 `OPENAI_COMPAT_ENABLED=1` 并填写 `OPENAI_COMPAT_BASE_URL / API_KEY / MODEL`；密钥只存本机 `.env`，不入库、不进日志与答复。
+- 问答链路已接入 OpenAI 范式兼容引擎（`src/service/llm_compat.py`）：`.env` 启用并填全 `BASE_URL / MODEL` 时走外部兼容服务，否则回退本地 Ollama `qwen2.5:3b`；嵌入向量始终走本地 Ollama `bge-base-zh-v1.5`。
+- 当前经本机代理 `http://127.0.0.1:11435/v1`，模型 `smart-chat`，对话链路实测可用；外接其他 OpenAI 范式服务时，在 `.env` 填 `OPENAI_COMPAT_BASE_URL / OPENAI_COMPAT_API_KEY / OPENAI_COMPAT_MODEL`，密钥只存本机 `.env`，不入库、不进日志与答复。
 
 ### 命令行问答
 
@@ -174,7 +175,7 @@ academic-agent/
 │   ├── accounts.json                # 本地账号表（角色/启用/绑定学号）
 │   ├── face_bindings.json            # 人脸模型 ↔ 账号绑定关系
 │   └── edu_records.json             # B8 只读模拟教务库（学籍/成绩；真实环境替换为只读数据源）
-├── database/                        # 人脸身份模型权重 best*.pt（自备，随仓库不带）
+├── database/                        # 人脸身份模型权重 best*.pt（已就位 best1.pt；权重不随源码分发）
 ├── workspace/faces/                 # 人脸样张（程序写入）
 ├── docs/
 │   ├── architecture.md              # 架构说明
@@ -201,7 +202,7 @@ academic-agent/
 │   │   ├── auth_deps.py              # 管理员依赖注入
 │   │   ├── edu_query_service.py      # B8 只读教务查询：鉴权 / 脱敏 / 超时异常 / 审计留痕
 │   │   ├── face.py                    # 人脸识别服务（权重懒加载 / 校验 / 样张落盘 / 降级）
-│   │   └── llm_compat.py             # 可选 OpenAI 兼容模型引擎（预留，默认关闭）
+│   │   └── llm_compat.py             # OpenAI 兼容对话引擎（已接入，可切换本地 / 外部）
 │   ├── models/                       # DTO 请求/响应模型 + 本地仓储（face.py 绑定 JSON）
 │   ├── views/                        # 前端视图层
 │   │   ├── templates/                # index / login / prompts / dashboard
@@ -234,7 +235,7 @@ academic-agent/
 | FR-B2 | 按 `ServiceGuide` 结构化输出，SchemaCritic 校验 | ✅ Pydantic 校验 + 容错归一化 |
 | FR-B3 | 无依据/版本冲突正确拒答，不拿旧文件冒充现行 | ✅ 无命中、版本/年级冲突、主题不符均强制 `not_covered/escalate_human` |
 | FR-B4 | 只答不办，无自动申请通道 | ✅ 仅咨询引导，无提交/审批动作 |
-| FR-B5 | 多次运行留痕，含无答案反例 | ✅ 评估集 21 条（含 4 条无答案/版本冲突反例），记录落盘 |
+| FR-B5 | 多次运行留痕，含无答案反例 | ✅ 评估集 21 条（含 6 条无答案/版本冲突反例），记录落盘 |
 | B6 | 评估集 + 固定 RAG 与 Agentic RAG 对比 | ✅ 双链路评估矩阵 + 成本/延迟对比，见 `outputs/evaluation/` |
 | B7 | 版本冲突命中样例 | ✅ 问题点名特定年级而库内无对应口径时，按版本冲突拒答（`applicable_grade` 元数据校验） |
 | B9 | 跨会话记忆，召回只取相关 top-k | ✅ `orchestration/memory.py`，按相关性召回最近历史 |
@@ -247,7 +248,7 @@ academic-agent/
 | 后台上传 | 手动新增 PDF/MD/TXT 政策文件，自动分块入库并参与检索 | ✅ 后台「新增政策文件」+ `POST /api/dashboard/knowledge/documents/upload`；按分类归档、重名自动加序号、上传后重建分块并刷新内存检索缓存 |
 | 后台会话 | 会话消息明细与引用回溯 | ✅ 后台「会话明细」+ `/api/dashboard/sessions/{id}/messages` |
 | 后台引擎 | 模型引擎 / 工具链 / 链路状态卡片 | ✅ 后台「模型引擎与工具链」+ `/api/dashboard/system` |
-| 语音能力 | 语音识别转文字输入、回答朗读 | ✅ 前台麦克风按钮（浏览器 Web Speech API）+ 答复朗读按钮；后台模型区预留 STT/TTS 模型配置位 |
+| 语音能力 | 语音识别转文字输入、回答朗读 | ✅ 已接入浏览器 Web Speech API：麦克风 SpeechRecognition（zh-CN）转文字、SpeechSynthesis（zh-CN）朗读答复；无需后端语音模型与密钥 |
 | 后台布局 | 左侧目录导航 + 右侧分栏内容 | ✅ 后台左侧分组菜单切换，右侧按栏目展示对应模块 |
 | 前端 | 问答页 / 登录页 / 提示词管理页 / 后台看板 | ✅ `src/views/templates/`，四页面 + 公共 CSS/JS + 校徽 |
 | 分层 | controllers / service / models / views 标准目录 | ✅ `src/` 下按层组织，`application.py` 装配入口 |
@@ -263,13 +264,11 @@ academic-agent/
 
 - **B8 只读教务查询当前接本地模拟库**：`data/edu_records.json` 为演示用只读数据源，鉴权、脱敏、超时、异常与审计链路已闭环；后续接入真实教务系统时，仅需替换 `edu_query_service._read_source()` 为鉴权后的只读 HTTP/DB 调用，权限与脱敏规则保持不变。
 - 对话模型为 3B 本地小模型，复杂长文归纳能力有限；摘要文案偶有保守倾向，后续可换更大模型。
-- 当前检索增强为"先检索再拼提示词"；Agentica 内置的模型自主工具调用（Agentic Tool Call）在
-  3B 模型上触发不稳定，已在 `academic_agent.py` 预留装配，后续可接入更强模型验证。
+- 当前检索增强为"先检索再拼提示词"；Agentica Agent 对照链路已在 `academic_agent.py` / `agentic_runner.py` 装配并纳入双链路评估；3B 模型自主工具触发率低，后续可换更强模型验证。
 - 知识库为内存库，重启后需重新载入分块；后续可替换为持久化向量库。
 - 模型输出受生成长度限制可能被截断，已在 `qa_service.py` 做 JSON 括号闭合修复、单次重试与
   60 秒客户端超时；无命中时清空占位引用与步骤，强制拒答兜底。
-- **语音识别/合成当前走浏览器原生 Web Speech API**：语音识别建议使用 Chrome/Edge 并允许麦克风权限；
-  本地未部署 Whisper / 外部 TTS 模型，后端模型区已预留 `voice-stt` / `voice-tts` 配置位，后续可替换为本地模型或外部语音服务。
+- **语音识别 / 合成已接入浏览器 Web Speech API**：识别用 SpeechRecognition、朗读用 SpeechSynthesis，均为 zh-CN；无需后端 Whisper / TTS 模型与密钥，建议 Chrome/Edge 并允许麦克风权限；后续如需离线自托管语音模型，可在后端替换对应链路。
 
 ## 八、本地模型与服务排查
 

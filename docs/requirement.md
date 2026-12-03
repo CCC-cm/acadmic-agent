@@ -22,8 +22,9 @@
 |---|---|---|---|---|
 | F1 | 参考资料双通道：国家要点 + 他校样例，独立索引，拒答时附分离参考建议 | 已落地 | `data/references/`、`src/service/`、前端 `index.html` | 参考命中不进本校 citations，带免责声明 |
 | F2 | 多轮追问指代消解：历史主题并入检索词 | 已落地 | `src/orchestration/memory.py`、`src/agents/qa_service.py` | 留痕 `query_resolved` 事件 |
-| F3 | 人脸登录与后台绑定链路（权重自备，可降级） | 已落地 | `src/service/face.py`、`src/models/face.py`、`src/controllers/auth_controller.py`、`database/`、`workspace/faces/` | 已就位 `best1.pt`（`face_cm`）并绑定 admin；ultralytics 已装，torch 复用系统 CPU 版；无权重 / 缺依赖时优雅降级 |
-| F4 | 可选 OpenAI 兼容模型引擎（预留，默认关闭） | 已落地（预留） | `src/service/llm_compat.py`、`.env.example`、`src/config.py` | 密钥只存本机 .env，不入库、不进日志 |
+| F3 | 人脸登录与后台绑定链路（YOLOv8 单类别权重，缺权重时降级密码登录） | 已落地 | `src/service/face.py`、`src/models/face.py`、`src/controllers/auth_controller.py`、`database/`、`workspace/faces/` | 已就位 `best1.pt`（`face_cm`）并绑定 admin；ultralytics 8.4.225 已装，torch 复用系统 CPU 版；模型加载与识别实跑通过 |
+| F4 | OpenAI 兼容对话引擎（已接入，可切换本地 / 外部） | 已落地 | `src/service/llm_compat.py`、`.env.example`、`src/config.py`、`src/agents/qa_service.py` | 默认走本地 Ollama；经 `.env` 切换外部 OpenAI 范式服务；当前本机代理 `smart-chat` 实测可用；密钥只存本机 .env，不入库、不进日志 |
+| F5 | 语音识别（STT）与语音合成（TTS） | 已落地 | `src/views/templates/index.html` | 浏览器 Web Speech API：SpeechRecognition（zh-CN）麦克风转文字、SpeechSynthesis（zh-CN）朗读答复；无需后端语音模型与密钥 |
 
 ## 已知待办 / 取舍
 
