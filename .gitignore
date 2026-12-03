@@ -1,0 +1,20 @@
+# Python 虚拟环境与缓存
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# 本地配置（含密钥，不入库）
+.env
+
+# 运行日志
+logs/
+
+# 人脸本机数据（权重与样张不随源码分发）
+database/*.pt
+workspace/faces/*.jpg
+
+# 编辑器
+.vscode/
+.idea/

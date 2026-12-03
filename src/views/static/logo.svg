@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <path id="circle" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/>
+  </defs>
+  <circle cx="100" cy="100" r="96" fill="#ffffff" stroke="#1f9d55" stroke-width="4"/>
+  <circle cx="100" cy="100" r="84" fill="#ffffff" stroke="#1f9d55" stroke-width="1.5"/>
+  <text fill="#1f9d55" font-size="13" font-weight="700" letter-spacing="2">
+    <textPath href="#circle" startOffset="2%">内江师范学院 · NEIJIANG NORMAL UNIVERSITY</textPath>
+  </text>
+  <!-- 中央“内”字造型 -->
+  <g fill="none" stroke="#1f9d55" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M72 70 L72 128 M128 70 L128 128 M72 96 L128 96 M84 128 L100 108 L116 128"/>
+  </g>
+  <text x="100" y="160" text-anchor="middle" fill="#1f9d55" font-size="14" font-weight="700">1955</text>
+</svg>

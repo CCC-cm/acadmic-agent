@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录 · 内江师范学院政务问答助手</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+  <style>
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .login-page {
+      min-height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      padding: 32px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-panel {
+      position: relative; z-index: 1;
+      width: min(1040px, 100%);
+      display: grid; grid-template-columns: 1.15fr .85fr;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      box-shadow: 0 12px 32px rgba(15,45,110,.18);
+    }
+    /* 左侧品牌区 */
+    .brand-side {
+      padding: 48px 44px; color: #fff; background: var(--primary-dark);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .brand-side .logo {
+      width: 96px; height: 96px; border-radius: var(--radius);
+      background: #fff; padding: 6px; margin-bottom: 26px;
+    }
+    .brand-side h1 { font-size: 30px; margin: 0 0 12px; line-height: 1.35; font-weight: 700; }
+    .brand-side p { font-size: 15px; opacity: .9; margin: 0; line-height: 1.8; }
+    /* 右侧登录卡片 */
+    .form-side {
+      background: #fff; padding: 40px 38px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .form-side h2 { font-size: 22px; margin: 0 0 22px; }
+    .field { position: relative; margin-bottom: 16px; }
+    .field input {
+      width: 100%; padding: 12px 13px 12px 42px;
+      border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; outline: none;
+    }
+    .field input:focus { border-color: var(--primary); }
+    .field .icon {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); display: inline-flex;
+    }
+    .field .icon svg { width: 16px; height: 16px; }
+    .login-btn {
+      width: 100%; padding: 12px; border: 1px solid var(--primary); border-radius: var(--radius);
+      background: var(--primary); color: #fff; font-size: 15px; cursor: pointer;
+      margin-top: 6px;
+    }
+    .login-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tabs button {
+      flex: 1; padding: 9px; border: 1px solid var(--border); background: #fff;
+      border-radius: var(--radius); cursor: pointer; color: var(--muted);
+    }
+    .tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .face-box {
+      margin: 18px 0; padding: 16px; border: 1px dashed var(--border);
+      border-radius: var(--radius); text-align: center;
+    }
+    .face-placeholder {
+      width: 180px; height: 135px; margin: 0 auto; border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      background: var(--primary-light); color: var(--primary); font-size: 13px;
+    }
+    @media (max-width: 860px) {
+      .login-panel { grid-template-columns: 1fr; }
+      .brand-side { padding: 32px 28px; }
+      .brand-side .logo { width: 84px; height: 84px; }
+      .brand-side h1 { font-size: 23px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-panel">
+      <div class="brand-side">
+        <img class="logo" src="/static/logo.svg" alt="校徽" />
+        <h1>内江师范学院政务问答助手</h1>
+        <p>教务政策问答与办事引导：政策条件、绩点计算、转专业、毕业审核、奖助政策与办事流程一站式咨询。</p>
+      </div>
+
+      <div class="form-side">
+        <h2>账号登录</h2>
+
+        <div class="tabs">
+          <button id="tab-pwd" class="active">密码登录</button>
+          <button id="tab-face">人脸登录</button>
+        </div>
+
+        <div id="panel-pwd">
+          <div class="field">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+            <input id="username" placeholder="用户名" autocomplete="username" />
+          </div>
+          <div class="field">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="1.5"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <input id="password" type="password" placeholder="密码" autocomplete="current-password" />
+          </div>
+          <button class="login-btn" id="btn-login">登录</button>
+        </div>
+
+        <div id="panel-face" style="display:none;">
+          <div class="face-box">
+            <div class="face-placeholder" id="face-placeholder">摄像头区域（人脸登录占位）</div>
+            <video id="face-video" autoplay playsinline style="display:none;"></video>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="login-btn" style="background:#fff;color:var(--text);border:1px solid var(--border);" id="btn-face-camera">开启摄像头</button>
+            <button class="login-btn" id="btn-face-login">人脸登录</button>
+          </div>
+          <p class="hint" id="face-tip">人脸识别功能正在接入，当前请使用密码登录。</p>
+        </div>
+
+        <div class="hint">
+          演示账号：学生 <span class="mono">student / 123456</span>；管理员 <span class="mono">admin / admin123</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/common.js"></script>
+  <script>
+    const tabPwd = document.getElementById('tab-pwd');
+    const tabFace = document.getElementById('tab-face');
+    const panelPwd = document.getElementById('panel-pwd');
+    const panelFace = document.getElementById('panel-face');
+
+    tabPwd.onclick = () => switchTab('pwd');
+    tabFace.onclick = () => switchTab('face');
+    function switchTab(which) {
+      const face = which === 'face';
+      panelPwd.style.display = face ? 'none' : '';
+      panelFace.style.display = face ? '' : 'none';
+      tabPwd.classList.toggle('active', !face);
+      tabFace.classList.toggle('active', face);
+    }
+
+    const btn = document.getElementById('btn-login');
+    async function signIn() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      if (!username || !password) { toast('请输入用户名和密码'); return; }
+      btn.disabled = true;
+      try {
+        const data = await api('/api/auth/login', { method: 'POST', body: { username, password } });
+        Auth.set(data.token, { username: data.username, role: data.role, display_name: data.display_name, student_no: data.student_no || '' });
+        location.href = '/';
+      } catch (err) { toast(err.message); }
+      finally { btn.disabled = false; }
+    }
+    btn.onclick = signIn;
+    document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') signIn(); });
+
+    let stream = null;
+    const video = document.getElementById('face-video');
+    const placeholder = document.getElementById('face-placeholder');
+    document.getElementById('btn-face-camera').onclick = async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        video.style.display = 'block';
+        placeholder.style.display = 'none';
+      } catch (e) {
+        document.getElementById('face-tip').textContent = '无法开启摄像头：' + e.message;
+      }
+    };
+    function captureFrame() {
+      if (!video.srcObject) throw new Error('请先开启摄像头并正对画面');
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 480;
+      canvas.height = video.videoHeight || 360;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
+    document.getElementById('btn-face-login').onclick = async () => {
+      let image;
+      try { image = captureFrame(); } catch (e) { toast(e.message); return; }
+      const btn = document.getElementById('btn-face-login');
+      btn.disabled = true;
+      try {
+        const data = await api('/api/auth/face-login', { method: 'POST', body: { image } });
+        Auth.set(data.token, { username: data.username, role: data.role, display_name: data.display_name, student_no: data.student_no || '' });
+        location.href = '/';
+      } catch (err) { toast(err.message); }
+      finally { btn.disabled = false; }
+    };
+  </script>
+</body>
+</html>

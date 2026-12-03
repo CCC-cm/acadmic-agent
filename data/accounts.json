@@ -1,0 +1,17 @@
+[
+  {
+    "username": "admin",
+    "password": "admin123",
+    "role": "admin",
+    "display_name": "系统管理员",
+    "enabled": true
+  },
+  {
+    "username": "student",
+    "password": "123456",
+    "role": "student",
+    "display_name": "学生用户",
+    "enabled": true,
+    "student_no": "20240101"
+  }
+]

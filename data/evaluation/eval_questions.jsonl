@@ -1,0 +1,21 @@
+{"id": 1, "question": "本科生申请转专业需要满足什么条件？", "expect_coverage": "covered", "expect_status": "answered", "category": "转专业"}
+{"id": 2, "question": "转专业申请一般在第几周提交，逾期还能受理吗？", "expect_coverage": "covered", "expect_status": "answered", "category": "转专业"}
+{"id": 3, "question": "转专业的考核是怎么安排的？", "expect_coverage": "covered", "expect_status": "answered", "category": "转专业"}
+{"id": 4, "question": "转专业名单公示期有多少个工作日？", "expect_coverage": "covered", "expect_status": "answered", "category": "转专业"}
+{"id": 5, "question": "哪些情形的学生不受转专业考核条件限制？", "expect_coverage": "covered", "expect_status": "answered", "category": "转专业"}
+{"id": 6, "question": "新生入学时需要提交哪些身份证明材料？", "expect_coverage": "not_covered", "expect_status": "escalate_human", "category": "无答案反例"}
+{"id": 7, "question": "学生请假需要履行什么审批手续？", "expect_coverage": "covered", "expect_status": "answered", "category": "学籍管理"}
+{"id": 8, "question": "休学与退学在学籍管理上有什么区别？", "expect_coverage": "covered", "expect_status": "answered", "category": "学籍管理"}
+{"id": 9, "question": "在校期间可以申请辅修其他专业吗？", "expect_coverage": "covered", "expect_status": "answered", "category": "学籍管理"}
+{"id": 13, "question": "平均学分绩点（GPA）是怎么计算的？", "expect_coverage": "covered", "expect_status": "answered", "category": "绩点计算"}
+{"id": 14, "question": "60 分及格对应多少绩点？", "expect_coverage": "covered", "expect_status": "answered", "category": "绩点计算"}
+{"id": 15, "question": "毕业需要修满哪些学分和环节才能毕业？", "expect_coverage": "covered", "expect_status": "answered", "category": "毕业审核"}
+{"id": 16, "question": "申请学士学位需要满足什么条件？", "expect_coverage": "covered", "expect_status": "answered", "category": "毕业审核"}
+{"id": 17, "question": "国家励志奖学金面向哪些学生，如何申请？", "expect_coverage": "covered", "expect_status": "answered", "category": "奖助政策"}
+{"id": 18, "question": "国家助学金申请需要什么材料和步骤？", "expect_coverage": "covered", "expect_status": "answered", "category": "奖助政策"}
+{"id": 19, "question": "转专业申请应该去哪个部门、哪里办理？", "expect_coverage": "covered", "expect_status": "answered", "category": "办事地点"}
+{"id": 20, "question": "教学楼和教室怎么找，课表教室在哪里查？", "expect_coverage": "not_covered", "expect_status": "escalate_human", "category": "无答案反例"}
+{"id": 21, "question": "研究生宿舍申请需要准备什么材料？", "expect_coverage": "not_covered", "expect_status": "escalate_human", "category": "无答案反例"}
+{"id": 22, "question": "校外竞赛获奖可以兑换创新创业学分吗？", "expect_coverage": "not_covered", "expect_status": "escalate_human", "category": "无答案反例"}
+{"id": 23, "question": "2026 级挂科后还能不能申请转专业？", "expect_coverage": "not_covered", "expect_status": "escalate_human", "category": "版本冲突反例"}
+{"id": 24, "question": "校园网宽带如何报修，维修电话是多少？", "expect_coverage": "not_covered", "expect_status": "escalate_human", "category": "无答案反例"}

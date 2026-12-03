@@ -1,0 +1,56 @@
+{
+  "_comment": "只读模拟教务库，用于 B8 只读查询演示；真实环境替换为鉴权后的只读 HTTP/DB 数据源。",
+  "records": [
+    {
+      "student_no": "20240101",
+      "name": "张三",
+      "id_card": "511002200601011234",
+      "gender": "男",
+      "grade": "2024级",
+      "college": "计算机与人工智能学院",
+      "major": "人工智能",
+      "status": "在校",
+      "gpa": 3.42,
+      "total_credits": 32,
+      "courses": [
+        {"name": "高等数学A(上)", "credit": 4, "score": 88, "grade_point": 3.7},
+        {"name": "大学英语(一)", "credit": 3, "score": 82, "grade_point": 3.2},
+        {"name": "程序设计基础", "credit": 3.5, "score": 90, "grade_point": 3.9},
+        {"name": "思想道德与法治", "credit": 3, "score": 85, "grade_point": 3.5}
+      ]
+    },
+    {
+      "student_no": "20240102",
+      "name": "李四",
+      "id_card": "511102200603154321",
+      "gender": "女",
+      "grade": "2024级",
+      "college": "计算机与人工智能学院",
+      "major": "软件工程",
+      "status": "在校",
+      "gpa": 3.18,
+      "total_credits": 30,
+      "courses": [
+        {"name": "高等数学A(上)", "credit": 4, "score": 79, "grade_point": 2.9},
+        {"name": "大学英语(一)", "credit": 3, "score": 84, "grade_point": 3.4},
+        {"name": "程序设计基础", "credit": 3.5, "score": 81, "grade_point": 3.1}
+      ]
+    },
+    {
+      "student_no": "20230520",
+      "name": "王五",
+      "id_card": "511302200511200987",
+      "gender": "男",
+      "grade": "2023级",
+      "college": "经济与管理学院",
+      "major": "会计学",
+      "status": "休学",
+      "gpa": 2.76,
+      "total_credits": 58,
+      "courses": [
+        {"name": "微观经济学", "credit": 3, "score": 76, "grade_point": 2.7},
+        {"name": "基础会计", "credit": 3, "score": 80, "grade_point": 3.0}
+      ]
+    }
+  ]
+}

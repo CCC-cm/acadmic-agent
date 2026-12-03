@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>后台看板</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body data-guard-admin>
+  <header class="topbar">
+    <div class="brand"><img src="/static/logo.svg" alt="校徽" />教务政策问答助手</div>
+    <nav>
+      <a href="/">问答咨询</a>
+      <a href="/prompts" data-admin>提示词任务</a>
+      <a href="/dashboard" data-admin>后台看板</a>
+    </nav>
+    <div class="user" id="user-box"></div>
+  </header>
+
+  <div class="wrap">
+    <h1 class="page-title">后台看板</h1>
+    <p class="page-desc">左侧选择功能栏目，右侧查看对应内容；数据来自本地 outputs / data 目录，只读展示。</p>
+
+    <div class="admin-layout">
+      <!-- 左侧分组目录 -->
+      <aside class="admin-sidebar">
+        <div class="side-group">能力子系统</div>
+        <nav class="side-nav">
+          <button class="side-item active" data-panel="engine"><span class="side-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>模型引擎与工具链</button>
+          <button class="side-item" data-panel="knowledge"><span class="side-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>知识库管理</button>
+          <button class="side-item" data-panel="sessions"><span class="side-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>会话管理</button>
+        </nav>
+        <div class="side-group">公共功能</div>
+        <nav class="side-nav">
+          <button class="side-item" data-panel="eval"><span class="side-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>评估矩阵</button>
+          <button class="side-item" data-panel="accounts"><span class="side-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>账号管理</button>
+        </nav>
+      </aside>
+
+      <!-- 右侧内容区 -->
+      <main class="admin-content">
+        <!-- 模型引擎与工具链 -->
+        <section class="panel active" id="panel-engine">
+          <h2 class="panel-title">模型引擎与工具链</h2>
+          <p class="panel-desc">对话、嵌入、语音识别与合成模型，以及检索工具和两条链路的运行状态。</p>
+          <div class="engine-grid" id="engine-body"></div>
+        </section>
+
+        <!-- 知识库管理 -->
+        <section class="panel" id="panel-knowledge">
+          <h2 class="panel-title">知识库管理</h2>
+          <p class="panel-desc">展示入库的全部 PDF / Markdown / TXT 政策文档、类别、分块数与章节；可手动上传新文件，入库后自动分块并参与检索。</p>
+          <div class="card" style="margin-bottom:16px;">
+            <div id="knowledge-body" class="muted">加载中…</div>
+          </div>
+          <div class="card" style="margin-bottom:16px;">
+            <h3 style="margin-top:0;">新增政策文件</h3>
+            <div class="upload-row">
+              <label class="upload-field">
+                <span>归档分类</span>
+                <select id="upload-category"></select>
+              </label>
+              <label class="upload-field grow">
+                <span>选择文件（PDF / MD / TXT，≤20MB）</span>
+                <input id="upload-file" type="file" accept=".pdf,.md,.txt" />
+              </label>
+              <button class="btn" id="btn-upload">上传并入库</button>
+            </div>
+            <div id="upload-status" class="muted" style="margin-top:10px;font-size:13px;line-height:1.7;"></div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <h3 style="margin:0;">文档清单</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input id="kb-search" placeholder="检索测试：输入问题关键词" style="min-width:220px;" />
+                <button class="btn secondary" id="kb-search-btn">检索测试</button>
+              </div>
+            </div>
+            <div style="overflow:auto;margin-top:12px;">
+              <table>
+                <thead>
+                  <tr><th>文档标题</th><th>类别</th><th>分块数</th><th>章节</th><th>操作</th></tr>
+                </thead>
+                <tbody id="kb-doc-body"></tbody>
+              </table>
+            </div>
+            <div id="kb-search-result" style="margin-top:12px;"></div>
+          </div>
+        </section>
+
+        <!-- 会话管理 -->
+        <section class="panel" id="panel-sessions">
+          <h2 class="panel-title">会话管理</h2>
+          <p class="panel-desc">查看历史提问与答复链路，点击记录回放消息明细和政策引用。</p>
+          <div class="grid cols-2">
+            <div class="card">
+              <h3 style="margin-top:0;">会话复盘记录</h3>
+              <div style="overflow:auto;max-height:360px;">
+                <table>
+                  <thead><tr><th>时间</th><th>问题</th><th>状态</th><th>操作</th></tr></thead>
+                  <tbody id="session-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <h3 style="margin-top:0;">会话明细</h3>
+              <div id="session-detail" class="muted">点击左侧记录查看消息明细与引用。</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 评估矩阵 -->
+        <section class="panel" id="panel-eval">
+          <h2 class="panel-title">评估矩阵</h2>
+          <p class="panel-desc">固定 RAG 与 Agentic RAG 对比：文档命中、引用、字段合法、拒答恰当与耗时。
+            <span style="float:right;">
+              <button class="btn secondary mini" id="eval-export-json">导出 JSON</button>
+              <button class="btn secondary mini" id="eval-export-csv">导出 CSV</button>
+            </span>
+          </p>
+          <div class="grid cols-2" id="overview" style="margin-bottom:16px;"></div>
+          <div class="card">
+            <h3 style="margin-top:0;">逐条结果（固定 RAG）</h3>
+            <div style="overflow:auto;">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>问题</th><th>命中</th><th>引用</th><th>字段合法</th><th>拒答恰当</th><th>耗时(s)</th></tr>
+                </thead>
+                <tbody id="eval-body"></tbody>
+              </table>
+            </div>
+            <div id="eval-compare" style="margin-top:12px;font-size:13px;color:var(--muted);line-height:1.8;"></div>
+          </div>
+        </section>
+
+        <!-- 账号管理 -->
+        <section class="panel" id="panel-accounts">
+          <h2 class="panel-title">账号管理</h2>
+          <p class="panel-desc">维护前台登录账号与角色；人脸通过身份模型权重（database/best*.pt）绑定到账号。</p>
+          <div class="card">
+            <div style="overflow:auto;">
+              <table>
+                <thead>
+                  <tr><th>用户名</th><th>姓名</th><th>学号</th><th>角色</th><th>状态</th><th>人脸</th><th>操作</th></tr>
+                </thead>
+                <tbody id="account-body"></tbody>
+              </table>
+            </div>
+            <div class="grid cols-2" style="margin-top:16px;">
+              <div>
+                <label>新增账号</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input id="acc-username" placeholder="用户名" style="flex:1;min-width:120px;" />
+                  <input id="acc-password" placeholder="密码" style="flex:1;min-width:120px;" />
+                  <input id="acc-name" placeholder="姓名" style="flex:1;min-width:120px;" />
+                  <input id="acc-student-no" placeholder="学号（学生账号）" style="flex:1;min-width:140px;" />
+                  <select id="acc-role" style="flex:1;min-width:110px;">
+                    <option value="student">普通用户</option>
+                    <option value="admin">管理员</option>
+                  </select>
+                  <button class="btn" id="btn-acc-add">新增</button>
+                </div>
+              </div>
+              <div class="muted" style="font-size:13px;line-height:1.8;align-self:center;">
+                人脸绑定：选择已训练的身份模型权重，拍摄单人清晰照片后绑定到该账号；一个模型只能绑定一个账号。权重文件需自备并放入 <span class="mono">database/</span> 目录。
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 文档片段弹窗 -->
+  <div id="doc-modal" class="modal-mask" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="doc-modal-title">文档片段</h3>
+        <button id="doc-modal-close" class="modal-x">×</button>
+      </div>
+      <div id="doc-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 人脸绑定弹窗 -->
+  <div id="face-modal" class="modal-mask" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="face-modal-title">人脸绑定</h3>
+        <button id="face-modal-close" class="modal-x">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted" id="face-modal-msg" style="font-size:13px;line-height:1.7;"></p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+          <video id="face-admin-video" autoplay playsinline style="display:none;width:160px;height:120px;border:1px solid var(--border);border-radius:6px;"></video>
+          <img id="face-admin-preview" alt="人脸样张" style="display:none;width:160px;height:120px;object-fit:cover;border:1px solid var(--border);border-radius:6px;" />
+          <div style="flex:1;min-width:190px;">
+            <label>身份模型权重（database/best*.pt）</label>
+            <select id="face-model-select" style="width:100%;margin-top:4px;"></select>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button class="btn secondary" id="face-btn-camera">开启摄像头</button>
+              <button class="btn secondary" id="face-btn-capture">拍照</button>
+              <button class="btn" id="face-btn-bind">绑定</button>
+              <button class="btn danger" id="face-btn-unbind">解绑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/common.js"></script>
+  <script>
+    function tag(ok) { return ok ? '<span class="tag ok">是</span>' : '<span class="tag warn">否</span>'; }
+
+    async function loadOverview(evalData) {
+      const fr = (evalData.summary && evalData.summary.fixed_rag) || {};
+      const ar = (evalData.summary && evalData.summary.agentic_rag) || {};
+      const cards = [
+        { title: '覆盖判定准确率', value: fr.coverage_accuracy != null ? (fr.coverage_accuracy * 100).toFixed(1) + '%' : '-' },
+        { title: '引用率 / 字段合法率', value: fr.citation_rate != null ? (fr.citation_rate * 100).toFixed(0) + '% / ' + (fr.field_valid_rate * 100).toFixed(0) + '%' : '-' },
+        { title: '固定 RAG 平均耗时', value: fr.avg_elapsed_seconds != null ? fr.avg_elapsed_seconds + ' s' : '-' },
+        { title: 'Agentic 工具调用率', value: ar.tool_call_rate != null ? (ar.tool_call_rate * 100).toFixed(0) + '%' : '未运行' },
+      ];
+      document.getElementById('overview').innerHTML = cards.map(c =>
+        `<div class="card"><div class="muted" style="font-size:13px;">${c.title}</div><div style="font-size:24px;font-weight:700;margin-top:6px;">${c.value}</div></div>`
+      ).join('');
+    }
+
+    async function loadEval() {
+      const data = await api('/api/dashboard/evaluation');
+      loadOverview(data);
+      const rows = data.fixed_rag_results || [];
+      document.getElementById('eval-body').innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.id}</td>
+          <td>${esc(r.question)}</td>
+          <td>${tag(r.doc_hit)}</td>
+          <td>${tag(r.citation_ok)}</td>
+          <td>${tag(r.field_valid)}</td>
+          <td>${tag(r.reject_ok)}</td>
+          <td>${r.elapsed_seconds}</td>
+        </tr>`).join('');
+      const cmp = data.comparison || {};
+      document.getElementById('eval-compare').innerHTML =
+        `<b>固定 RAG：</b>${esc(cmp.fixed_rag || '')}<br/><b>Agentic RAG：</b>${esc(cmp.agentic_rag || '')}<br/><span class="muted">${esc(cmp.note || '')}</span>`;
+    }
+
+    async function loadSessions() {
+      const data = await api('/api/dashboard/sessions?limit=30');
+      const rows = data.items || [];
+      document.getElementById('session-body').innerHTML = rows.map(r => `
+        <tr>
+          <td class="mono" style="font-size:11px;">${esc((r.started_at || '').slice(5, 16))}</td>
+          <td>${esc((r.question || '').slice(0, 18))}</td>
+          <td><span class="tag ${r.final_status === 'answered' ? 'covered' : 'not_covered'}">${esc(r.final_status || '-')}</span></td>
+          <td><button class="btn secondary" data-act="detail" data-id="${esc(r.session_id)}">查看明细</button></td>
+        </tr>`).join('') || '<tr><td colspan="4" class="muted">暂无记录</td></tr>';
+    }
+
+    async function loadSessionDetail(sessionId) {
+      const data = await api(`/api/dashboard/sessions/${sessionId}/messages`);
+      const msgs = data.items || [];
+      const box = document.getElementById('session-detail');
+      if (!msgs.length) { box.innerHTML = '<div class="muted">暂无消息明细。</div>'; return; }
+      box.innerHTML = msgs.map(m => {
+        const roleTag = m.role === 'user' ? '用户' : '助手';
+        const type = m.reply_type === 'guide' ? '办事指引' : (m.reply_type === 'policy' ? '政策问答' : '');
+        const cites = (m.citations || []).map(c =>
+          `<div class="cite-quote">· ${esc(c.doc || '')}｜${esc(c.section || '')}<br/>原文：${esc(c.quote || '')}</div>`
+        ).join('');
+        return `<div style="margin-bottom:12px;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="tag gray">${roleTag}</span>
+            ${type ? `<span class="tag covered">${type}</span>` : ''}
+            <span class="muted" style="font-size:12px;">${esc(m.time || '')}</span>
+          </div>
+          <div style="margin-top:6px;line-height:1.7;">${esc(m.content || '')}</div>
+          ${cites ? `<div style="margin-top:6px;">${cites}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    // ---- 模型引擎与工具链 ----
+    async function loadSystem() {
+      const data = await api('/api/dashboard/system');
+      const modelCards = (data.models || []).map(m => `
+        <div class="engine-card">
+          <div class="ec-head">
+            <span class="ec-name">${esc(m.name)}</span>
+            <span class="ec-status on">${esc(m.status)}</span>
+          </div>
+          <div class="ec-kind">${esc(m.kind)} · ${esc(m.model)}</div>
+          <div class="ec-row muted">${esc(m.endpoint)}</div>
+          <div class="ec-row muted">${esc(m.note)}</div>
+        </div>`).join('');
+      const toolCards = (data.tools || []).map(t => `
+        <div class="engine-card">
+          <div class="ec-head">
+            <span class="ec-name">${esc(t.name)}</span>
+            <span class="ec-status ${t.enabled ? 'on' : 'alt'}">${t.enabled ? '启用' : '停用'}</span>
+          </div>
+          <div class="ec-kind">${esc(t.kind)} · v${esc(t.version)}</div>
+          <div class="ec-row muted">参数：${esc(t.params)}</div>
+          <div class="ec-row muted">${esc(t.note)}</div>
+        </div>`).join('');
+      const pipeCards = (data.pipelines || []).map(p => `
+        <div class="engine-card">
+          <div class="ec-head">
+            <span class="ec-name">${esc(p.label)}</span>
+            <span class="ec-status ${p.status === '启用' ? 'on' : 'alt'}">${esc(p.status)}</span>
+          </div>
+          <div class="ec-row muted">${esc(p.note)}</div>
+          ${p.doc_hit_rate != null ? `<div class="ec-row">文档命中率：${(p.doc_hit_rate * 100).toFixed(1)}%</div>` : ''}
+          ${p.avg_elapsed != null ? `<div class="ec-row">平均耗时：${p.avg_elapsed} s</div>` : ''}
+        </div>`).join('');
+      document.getElementById('engine-body').innerHTML = modelCards + toolCards + pipeCards;
+    }
+
+    // ---- 知识库管理 ----
+    async function loadKbDocuments() {
+      const data = await api('/api/dashboard/knowledge/documents');
+      const rows = data.items || [];
+      document.getElementById('kb-doc-body').innerHTML = rows.map(d => `
+        <tr>
+          <td>${esc(d.source_file)}</td>
+          <td><span class="tag gray">${esc(d.category)}</span></td>
+          <td class="mono">${d.chunk_count}</td>
+          <td style="max-width:240px;">${esc((d.sections || []).slice(0, 3).join('、'))}</td>
+          <td><button class="btn secondary" data-act="chunks" data-file="${esc(d.source_file)}">查看片段</button></td>
+        </tr>`).join('') || '<tr><td colspan="5" class="muted">暂无文档</td></tr>';
+    }
+
+    async function loadUploadCategories() {
+      const data = await api('/api/dashboard/knowledge/categories');
+      const sel = document.getElementById('upload-category');
+      const items = data.items || [];
+      sel.innerHTML = items.map(c => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join('');
+    }
+
+    async function uploadPolicyFile() {
+      const fileInput = document.getElementById('upload-file');
+      const category = document.getElementById('upload-category').value;
+      const statusBox = document.getElementById('upload-status');
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) { toast('请先选择要上传的文件'); return; }
+
+      const form = new FormData();
+      form.append('category', category);
+      form.append('file', file);
+
+      statusBox.innerHTML = '<span class="muted">正在上传、分块并重建索引…</span>';
+      try {
+        const headers = {};
+        if (Auth.token) headers['Authorization'] = 'Bearer ' + Auth.token;
+        const resp = await fetch('/api/dashboard/knowledge/documents/upload', {
+          method: 'POST',
+          headers,
+          body: form,
+        });
+        let data = null;
+        try { data = await resp.json(); } catch (e) { data = {}; }
+        if (!resp.ok) throw new Error(data.detail || `上传失败（${resp.status}）`);
+
+        statusBox.innerHTML =
+          `<span class="tag ok">入库成功</span> 文件：${esc(data.source_file)}，新增 ${data.chunk_count} 个分块，已进入检索库。`;
+        fileInput.value = '';
+        loadKnowledge();
+        loadKbDocuments();
+        toast('文件已入库', 'ok');
+      } catch (e) {
+        statusBox.innerHTML = `<span class="tag warn">${esc(e.message)}</span>`;
+        toast(e.message);
+      }
+    }
+
+    document.getElementById('btn-upload').onclick = uploadPolicyFile;
+
+    async function openDocChunks(sourceFile) {
+      const data = await api(`/api/dashboard/knowledge/documents/${encodeURIComponent(sourceFile)}/chunks`);
+      const chunks = data.items || [];
+      document.getElementById('doc-modal-title').textContent = sourceFile;
+      document.getElementById('doc-modal-body').innerHTML = chunks.map(c =>
+        `<div style="margin-bottom:14px;">
+          <div class="cite-modal-meta">${esc(c.section || '未识别章节')}${c.page ? ` · 第 ${c.page} 页` : ''}</div>
+          <div class="cite-modal-quote">${esc(c.content)}</div>
+        </div>`).join('') || '<div class="muted">暂无片段。</div>';
+      document.getElementById('doc-modal').hidden = false;
+    }
+
+    async function runKbSearch() {
+      const q = document.getElementById('kb-search').value.trim();
+      const box = document.getElementById('kb-search-result');
+      if (!q) { box.innerHTML = ''; return; }
+      const data = await api(`/api/dashboard/knowledge/search?q=${encodeURIComponent(q)}&top_k=5`);
+      const hits = data.items || [];
+      box.innerHTML = hits.map(h => `
+        <div class="cite-item static" style="margin:8px 0;">
+          <span class="cite-tag">·</span>
+          <span class="cite-meta">${esc(h.source_file)}｜${esc(h.section || '')}｜相似度 ${h.similarity}</span>
+          <div class="cite-quote">${esc((h.content || '').slice(0, 160))}</div>
+        </div>`).join('') || '<div class="muted">未检索到相关片段。</div>';
+    }
+
+    document.getElementById('kb-search-btn').onclick = runKbSearch;
+    document.getElementById('kb-search').addEventListener('keydown', e => { if (e.key === 'Enter') runKbSearch(); });
+    const docModal = document.getElementById('doc-modal');
+    function closeDocModal() { docModal.hidden = true; }
+    document.getElementById('doc-modal-close').addEventListener('click', closeDocModal);
+    docModal.addEventListener('click', e => { if (e.target === docModal) closeDocModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !docModal.hidden) closeDocModal(); });
+
+    async function loadKnowledge() {
+      const data = await api('/api/dashboard/knowledge');
+      const cats = data.categories || {};
+      const catHtml = Object.entries(cats).map(([k, v]) =>
+        `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);">
+          <span>${esc(k)}</span><span class="mono">${v} 条</span></div>`).join('');
+      document.getElementById('knowledge-body').innerHTML =
+        `<div style="font-size:22px;font-weight:700;">${data.chunk_count} <span class="muted" style="font-size:13px;">个政策分块</span></div>${catHtml}`;
+    }
+
+    // ---- 账号管理 ----
+    async function loadAccounts() {
+      const data = await api('/api/auth/accounts');
+      const rows = data.items || [];
+      document.getElementById('account-body').innerHTML = rows.map(a => `
+        <tr>
+          <td class="mono">${esc(a.username)}</td>
+          <td>${esc(a.display_name)}</td>
+          <td class="mono">${esc(a.student_no || '—')}</td>
+          <td>${a.role === 'admin' ? '管理员' : '普通用户'}</td>
+          <td><span class="tag ${a.enabled ? 'ok' : 'warn'}">${a.enabled ? '启用' : '停用'}</span></td>
+          <td>${a.face_enrolled ? `<span class="tag ok">已绑定</span>${a.face_model ? `<div class="muted" style="font-size:11px;">${esc(a.face_model)}</div>` : ''}` : '<span class="tag gray">未绑定</span>'}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn secondary" data-act="toggle" data-u="${esc(a.username)}">${a.enabled ? '停用' : '启用'}</button>
+            <button class="btn secondary" data-act="face" data-u="${esc(a.username)}">绑人脸</button>
+            <button class="btn danger" data-act="del" data-u="${esc(a.username)}">删除</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    document.getElementById('btn-acc-add').onclick = async () => {
+      const body = {
+        username: document.getElementById('acc-username').value.trim(),
+        password: document.getElementById('acc-password').value.trim(),
+        display_name: document.getElementById('acc-name').value.trim(),
+        student_no: document.getElementById('acc-student-no').value.trim(),
+        role: document.getElementById('acc-role').value,
+      };
+      if (!body.username || !body.password) { toast('用户名与密码必填'); return; }
+      try {
+        await api('/api/auth/accounts', { method: 'POST', body });
+        toast('账号已新增', 'ok');
+        ['acc-username', 'acc-password', 'acc-name', 'acc-student-no'].forEach(id => document.getElementById(id).value = '');
+        loadAccounts();
+      } catch (e) { toast(e.message); }
+    };
+
+    document.getElementById('session-body').addEventListener('click', ev => {
+      const btn = ev.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.act === 'detail') loadSessionDetail(btn.dataset.id);
+    });
+
+    document.getElementById('kb-doc-body').addEventListener('click', ev => {
+      const btn = ev.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.act === 'chunks') openDocChunks(btn.dataset.file);
+    });
+
+    document.getElementById('account-body').addEventListener('click', async ev => {
+      const btn = ev.target.closest('button');
+      if (!btn) return;
+      const u = btn.dataset.u, act = btn.dataset.act;
+      try {
+        if (act === 'toggle') {
+          await api(`/api/auth/accounts/${u}/toggle`, { method: 'POST', body: { enabled: btn.textContent === '停用' ? false : true } });
+        } else if (act === 'face') {
+          await openFaceModal(u);
+        } else if (act === 'del') {
+          if (!confirm(`确定删除账号 ${u}？`)) return;
+          await api(`/api/auth/accounts/${u}`, { method: 'DELETE' });
+        }
+        loadAccounts();
+      } catch (e) { toast(e.message); }
+    });
+
+    // ---- 人脸绑定弹窗 ----
+    let faceTarget = '', faceStream = null, faceImageData = '', faceModels = [];
+
+    async function openFaceModal(username) {
+      faceTarget = username; faceImageData = '';
+      document.getElementById('face-admin-preview').style.display = 'none';
+      const data = await api(`/api/auth/accounts/${username}/face`);
+      faceModels = data.models || [];
+      const sel = document.getElementById('face-model-select');
+      const bound = data.binding;
+      sel.innerHTML = faceModels.length
+        ? faceModels.map(m => `<option value="${esc(m.key)}" data-label="${esc(m.label || '')}" ${bound && bound.model_key === m.key ? 'selected' : ''}>${esc(m.file)}（${esc((m.labels || []).join('/') || '单类别')}）</option>`).join('')
+        : '<option value="">暂无可用人脸模型</option>';
+      const tip = data.message && !data.ready ? `提示：${esc(data.message)}` : '拍摄单人清晰正面照片，选择权重后绑定。';
+      document.getElementById('face-modal-msg').innerHTML = tip + (bound ? `<br/>当前绑定：${esc(bound.model_key)}（${esc(bound.face_label || '—')}）` : '');
+      if (bound && bound.sample_path) {
+        try {
+          const resp = await fetch(`/api/auth/accounts/${username}/face/sample`, { headers: { Authorization: 'Bearer ' + Auth.token } });
+          if (resp.ok) {
+            const blob = await resp.blob();
+            const img = document.getElementById('face-admin-preview');
+            img.src = URL.createObjectURL(blob); img.style.display = 'block';
+          }
+        } catch (e) { /* 样张缺失不阻断弹窗 */ }
+      }
+      document.getElementById('face-modal').hidden = false;
+    }
+
+    function stopFaceStream() {
+      if (faceStream) { faceStream.getTracks().forEach(t => t.stop()); faceStream = null; }
+      document.getElementById('face-admin-video').style.display = 'none';
+    }
+
+    function closeFaceModal() {
+      document.getElementById('face-modal').hidden = true;
+      stopFaceStream();
+    }
+
+    document.getElementById('face-modal-close').onclick = closeFaceModal;
+
+    document.getElementById('face-btn-camera').onclick = async () => {
+      try {
+        faceStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        const v = document.getElementById('face-admin-video');
+        v.srcObject = faceStream; v.style.display = 'block';
+      } catch (e) { toast('无法开启摄像头：' + e.message); }
+    };
+
+    document.getElementById('face-btn-capture').onclick = () => {
+      const v = document.getElementById('face-admin-video');
+      if (!v.srcObject) { toast('请先开启摄像头'); return; }
+      const c = document.createElement('canvas');
+      c.width = v.videoWidth || 480; c.height = v.videoHeight || 360;
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      faceImageData = c.toDataURL('image/jpeg', 0.85);
+      const img = document.getElementById('face-admin-preview');
+      img.src = faceImageData; img.style.display = 'block';
+    };
+
+    document.getElementById('face-btn-bind').onclick = async () => {
+      const opt = document.getElementById('face-model-select').selectedOptions[0];
+      const modelKey = opt ? opt.value : '';
+      const faceLabel = opt ? opt.dataset.label || '' : '';
+      if (!modelKey) { toast('请选择身份模型权重'); return; }
+      if (!faceImageData) { toast('请先拍摄人脸照片'); return; }
+      try {
+        await api(`/api/auth/accounts/${faceTarget}/face`, { method: 'POST', body: { model_key: modelKey, face_label: faceLabel, image: faceImageData } });
+        toast('人脸绑定成功', 'ok'); closeFaceModal(); loadAccounts();
+      } catch (e) { toast(e.message); }
+    };
+
+    document.getElementById('face-btn-unbind').onclick = async () => {
+      if (!confirm(`解除 ${faceTarget} 的人脸绑定？`)) return;
+      try {
+        await api(`/api/auth/accounts/${faceTarget}/face`, { method: 'DELETE' });
+        toast('已解除绑定', 'ok'); closeFaceModal(); loadAccounts();
+      } catch (e) { toast(e.message); }
+    };
+
+    // ---- 左侧导航切换 ----
+    document.querySelectorAll('.side-item').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.side-item').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+      };
+    });
+
+    async function downloadEval(format) {
+      const resp = await fetch('/api/dashboard/evaluation/export?format=' + format, {
+        headers: { Authorization: 'Bearer ' + Auth.token }
+      });
+      if (!resp.ok) { toast('导出失败，请稍后再试'); return; }
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = format === 'csv' ? 'evaluation.csv' : 'evaluation.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+    document.getElementById('eval-export-json').onclick = () => downloadEval('json');
+    document.getElementById('eval-export-csv').onclick = () => downloadEval('csv');
+
+    loadEval().catch(e => toast(e.message));
+    loadSessions().catch(e => toast(e.message));
+    loadKnowledge().catch(e => toast(e.message));
+    loadAccounts().catch(e => toast(e.message));
+    loadKbDocuments().catch(e => toast(e.message));
+    loadUploadCategories().catch(e => toast(e.message));
+    loadSystem().catch(e => toast(e.message));
+  </script>
+</body>
+</html>
+
